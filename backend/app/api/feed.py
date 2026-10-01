@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session, aliased
 from sqlalchemy import select, union_all, func, exists
 from ..db import get_db
-from ..models import Recipe, User, Follow, RecipeLike, RecipeComment
+from ..models import Recipe, User, Follow, RecipeLike, RecipeComment, RecipeSave
 from ..schemas import FeedItem, FeedAuthor
 
 router = APIRouter(prefix="/feed", tags=["feed"])
@@ -44,6 +44,9 @@ def get_feed(
     liked_exists = exists().where(
         (RecipeLike.user_id == user_id) & (RecipeLike.recipe_id == Recipe.id)
     )
+    saved_exists = exists().where(
+        (RecipeSave.user_id == user_id) & (RecipeSave.recipe_id == Recipe.id)
+    )
 
     q = (
         db.query(
@@ -57,7 +60,8 @@ def get_feed(
             U.profile_picture_url.label("author_avatar"),
             func.coalesce(likes_sub.c.likes_count, 0).label("likes_count"),
             func.coalesce(comments_sub.c.comments_count, 0).label("comments_count"),
-            liked_exists.label("is_liked_by_me"),  # 👈 sin agregados
+            liked_exists.label("is_liked_by_me"),
+            saved_exists.label("is_saved_by_me"),
         )
         .join(U, U.id == Recipe.user_id)
         .outerjoin(likes_sub, likes_sub.c.rid == Recipe.id)
@@ -86,5 +90,6 @@ def get_feed(
             likes_count=int(r.likes_count or 0),
             comments_count=int(r.comments_count or 0),
             is_liked_by_me=bool(r.is_liked_by_me),
+            is_saved_by_me=bool(r.is_saved_by_me),
         ))
     return feed

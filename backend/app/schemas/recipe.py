@@ -7,18 +7,34 @@ class RecipeBase(BaseModel):
     title: str
     description: Optional[str] = None
     instructions: Optional[str] = None
-    image_url: Optional[HttpUrl] = None
+    image_url: Optional[str] = None
     is_public: bool = True
 
 class RecipeCreate(RecipeBase):
     user_id: uuid.UUID
 
-class RecipeUpdate(BaseModel):
+class IngredientInput(BaseModel):
+    name: str
+    quantity: Optional[str] = None
+    unit: Optional[str] = None
+
+class RecipeCreateIn(BaseModel):
+    title: str
+    description: Optional[str] = None
+    instructions: Optional[str] = None
+    image_url: Optional[str] = None
+    is_public: bool = True
+    tags: Optional[list[str]] = None
+    ingredients: Optional[list[IngredientInput]] = None
+
+class RecipeUpdateIn(BaseModel):
     title: Optional[str] = None
     description: Optional[str] = None
     instructions: Optional[str] = None
-    image_url: Optional[HttpUrl] = None
+    image_url: Optional[str] = None
     is_public: Optional[bool] = None
+    tags: Optional[list[str]] = None
+    ingredients: Optional[list[IngredientInput]] = None
 
 class RecipeResponse(RecipeBase):
     id: uuid.UUID
@@ -27,4 +43,4 @@ class RecipeResponse(RecipeBase):
     updated_at: datetime
 
     class Config:
-        orm_mode = True
+        from_attributes = True

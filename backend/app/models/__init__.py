@@ -5,3 +5,4 @@ from .tag import Tag
 from .follow import Follow
 from .like import RecipeLike
 from .comment import RecipeComment
+from .save import RecipeSave

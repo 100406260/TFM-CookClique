@@ -8,4 +8,4 @@ class TagCreate(BaseModel):
 class TagResponse(TagCreate):
     id: uuid.UUID
     class Config:
-        orm_mode = True
+        from_attributes = True

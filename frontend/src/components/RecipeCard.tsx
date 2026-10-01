@@ -59,20 +59,21 @@ export default function RecipeCard() {
             <div className="flex items-center gap-6 text-sm">
               <div>❤️ {(data as any).likes_count}</div>
               <div>💬 {(data as any).comments_count}</div>
-              <div>👀 {(data as any).is_liked_by_me ? "Te gusta" : "No te gusta"}</div>
             </div>
 
             <div>
               <h3 className="font-semibold mb-2">Autor</h3>
               <div className="flex items-center gap-3">
-                {data.author.avatar ? (
+                {data.author.profile_picture_url ? (
                   <img
-                    src={data.author.avatar}
+                    src={data.author.profile_picture_url}
                     alt={data.author.username}
                     className="w-10 h-10 rounded-full object-cover"
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-muted grid place-items-center">👤</div>
+                  <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold grid place-items-center">
+                    {data.author.username.slice(0, 2).toUpperCase()}
+                  </div>
                 )}
                 <span className="font-medium">@{data.author.username}</span>
               </div>
@@ -92,21 +93,19 @@ export default function RecipeCard() {
 
             <div>
               <h3 className="font-semibold mb-2">Pasos</h3>
-              <ol className="list-decimal list-inside space-y-1">
-                {data.steps
-                  .slice()
-                  .sort((a, b) => a.position - b.position)
-                  .map((s) => (
-                    <li key={s.id}>{s.text}</li>
-                  ))}
-              </ol>
+                {data.description}
             </div>
 
-            {(data as any).tags?.length ? (
+            {data.tags && data.tags.length > 0 ? (
               <div className="flex flex-wrap gap-2">
-                {(data as any).tags.map((t: string) => (
-                  <span key={t} className="px-2 py-1 text-xs rounded-full border bg-muted">{t}</span>
-                ))}
+                {data.tags.map((t: any, idx: number) => {
+                  const name = typeof t === "string" ? t : t.name;
+                  return (
+                    <span key={idx} className="px-2 py-1 text-xs rounded-full border bg-muted">
+                      #{name}
+                    </span>
+                  );
+                })}
               </div>
             ) : null}
           </div>

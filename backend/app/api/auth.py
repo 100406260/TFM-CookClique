@@ -4,6 +4,8 @@ from datetime import timedelta
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.exc import OperationalError
+from fastapi import HTTPException
 from jose import JWTError, jwt
 from sqlalchemy import or_
 from sqlalchemy.orm import Session
@@ -45,18 +47,20 @@ def register(payload: RegisterIn, db: Session = Depends(get_db)):
     db.refresh(user)
     return user
 
-
 @router.post("/login", response_model=TokenOut)
 def login(payload: LoginIn, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == payload.email).first()
-    if not user or not verify_password(payload.password, user.password_hash):
-        raise HTTPException(status_code=401, detail="Credenciales inválidas")
+    try:
+        user = db.query(User).filter(User.email == payload.email).first()
+        if not user or not verify_password(payload.password, user.password_hash):
+            raise HTTPException(status_code=401, detail="Credenciales inválidas")
 
-    token = create_access_token(
-        {"sub": str(user.id)},
-        #expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
-    )
-    return TokenOut(access_token=token)
+        token = create_access_token(
+            {"sub": str(user.id)},
+            #expires_delta=timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES),
+        )
+        return TokenOut(access_token=token)
+    except OperationalError:
+        raise HTTPException(status_code=503, detail="Base de datos no disponible, inténtalo en unos segundos.")
 
 
 # ---------- Helpers de autenticación (rutas protegidas) ----------
